@@ -61,5 +61,6 @@ for await (const record of parser) {
     console.log(`seen: ${seen} | kept: ${kept}`);
   }
 }
+
 flush(buffer);
 console.log(`END. kept: ${seen} | kept: ${kept}`);

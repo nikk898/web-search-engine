@@ -20,7 +20,7 @@ const wetPath = paths[0];
 console.log(`${paths.length} files WET found; Downloading: ${wetPath}`);
 
 await mkdir('data', { recursive: true });
-const res = await fetch(`https://data.commoncrawl.org/crawl-data/${crawlId}/wet.paths.gz`,
+const res = await fetch(`https://data.commoncrawl.org/${wetPath}`,
   { headers });
 if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 await pipeline(Readable.fromWeb(res.body as any), createWriteStream('data/sample.warc.wet.gz'));

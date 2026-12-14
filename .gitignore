@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Local data (Common Crawl downloads / generated SQLite DB)
+cc-search/data/*
+!cc-search/data/.gitkeep
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.warc.gz
+*.warc.wet.gz
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs / temp
+*.log
+coverage/
+tmp/
+temp/

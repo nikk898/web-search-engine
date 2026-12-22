@@ -18,9 +18,9 @@ try {
   } else {
     console.log(`${total} resultado(s) para "${query}":\n`);
     results.forEach((row, i) => {
-      console.log(`${i + 1}. ${row.url}`);
+      console.log(`${i + 1}. ${row.title}`);
+      console.log(`   ${row.url}`);
       console.log(`   ${row.excerpt}`);
-      console.log(`   score: ${row.score.toFixed(4)}`);
     });
   }
 } catch (err) {

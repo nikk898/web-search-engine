@@ -2,6 +2,7 @@ import { createReadStream } from 'node:fs';
 import { createGunzip } from 'node:zlib';
 import { WARCParser } from 'warcio';
 import Database from 'better-sqlite3';
+import { extractTitle, ensureTitleColumn } from './title.js';
 
 const LANG = '';
 const MAX_CHARS = 20_000;
@@ -15,6 +16,7 @@ db.exec(`
     id   INTEGER PRIMARY KEY,
     url  TEXT UNIQUE NOT NULL,
     lang TEXT,
+    title TEXT,
     text TEXT NOT NULL
   );
 
@@ -29,9 +31,11 @@ db.exec(`
     INSERT INTO pages_fts(rowid, text) VALUES (new.id, new.text);
   END;
 `);
+// DBs antigas nao ganham a coluna pelo CREATE TABLE IF NOT EXISTS acima.
+ensureTitleColumn(db);
 
-const insert = db.prepare('INSERT OR IGNORE INTO pages (url, lang, text) VALUES (?, ?, ?)');
-const flush = db.transaction((rows: [string, string, string][]) => {
+const insert = db.prepare('INSERT OR IGNORE INTO pages (url, lang, title, text) VALUES (?, ?, ?, ?)');
+const flush = db.transaction((rows: [string, string, string | null, string][]) => {
   for (const r of rows) insert.run(...r);
 });
 
@@ -39,7 +43,7 @@ const stream = createReadStream('data/sample.warc.wet.gz').pipe(createGunzip());
 const parser = new WARCParser(stream);
 
 let seen = 0, kept = 0;
-let buffer: [string, string, string][] = [];
+let buffer: [string, string, string | null, string][] = [];
 
 for await (const record of parser) {
   if (record.warcType !== 'conversion') continue;
@@ -52,7 +56,7 @@ for await (const record of parser) {
   const text = (await record.contentText()).trim();
   if (text.length < MIN_CHARS) continue;
 
-  buffer.push([url, lang, text.slice(0, MAX_CHARS)]);
+  buffer.push([url, lang, extractTitle(text), text.slice(0, MAX_CHARS)]);
   kept++;
 
   if (buffer.length >= BATCH) {
